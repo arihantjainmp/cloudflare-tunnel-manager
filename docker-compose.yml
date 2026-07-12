@@ -1,0 +1,32 @@
+# Optional convenience compose file. A single `docker run` works too (see README).
+# Use this if you prefer declarative config, restart policies, or need to attach
+# the manager to MULTIPLE Docker networks so it can reach your other containers.
+
+services:
+  cf-tunnel-manager:
+    image: ghcr.io/arihantjainmp/cloudflare-tunnel-manager:latest
+    # To build locally instead of pulling, comment out `image:` and uncomment:
+    # build: .
+    container_name: cf-tunnel-manager
+    restart: unless-stopped
+    init: true
+    ports:
+      - "6374:6374"
+    volumes:
+      - cf-tunnel-data:/data
+      # Optional: mount the Docker socket (read-only) to enable container
+      # discovery + reachability checks. Remove this line to run in manual mode.
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    environment:
+      - PORT=6374
+    # Attach to the network(s) your target containers use so the tunnel can
+    # reach them by container name. Add as many as you need.
+    networks:
+      - my-app-net
+
+networks:
+  my-app-net:
+    external: true
+
+volumes:
+  cf-tunnel-data:

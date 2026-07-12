@@ -1,0 +1,36 @@
+# Quick-mode example: no Cloudflare login, no Docker socket.
+#
+# Each mapping you add gets a random *.trycloudflare.com URL. This is the
+# most minimal, frictionless way to run the manager. Because the Docker
+# socket is NOT mounted, the UI runs in "manual mode" (you type target
+# host:port yourself instead of picking from a container list).
+#
+# Usage:
+#   docker compose -f docker-compose.quick.yml up -d
+#   open http://localhost:6374  ->  choose "Quick tunnels" in the wizard
+
+services:
+  cf-tunnel-manager:
+    image: ghcr.io/arihantjainmp/cloudflare-tunnel-manager:latest
+    # To build locally instead of pulling, comment out `image:` and uncomment:
+    # build: .
+    container_name: cf-tunnel-manager
+    restart: unless-stopped
+    init: true
+    ports:
+      - "6374:6374"
+    volumes:
+      - cf-tunnel-data:/data
+    environment:
+      - PORT=6374
+    # Attach to the network(s) your target containers use so the quick tunnels
+    # can reach them by container name. Omit if you only target host ports.
+    networks:
+      - my-app-net
+
+networks:
+  my-app-net:
+    external: true
+
+volumes:
+  cf-tunnel-data:
